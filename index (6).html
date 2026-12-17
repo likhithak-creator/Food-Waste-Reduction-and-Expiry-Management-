@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FreshTrack – Food Waste Reduction & Expiry Management</title>
+<meta name="claude:search" content="A food inventory tracker website. Users add products with name, category, quantity and expiry date, and see them sorted by fresh, near-expiry and expired status with dashboard reminders and a use-first plan. Looks like a clean green dashboard. Similar to a pantry or fridge expiry tracker app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap nav"><div class="logo">🥬 FreshTrack</div><nav><a href="#dashboard">Dashboard</a><a href="#add">Add food</a><a href="#inventory">Inventory</a><a href="#about">About</a></nav></div></header>
+
+<main class="wrap">
+<section class="hero">
+<h1>Food Waste Reduction &amp; Expiry Management System</h1>
+<p>Keep every food product in one place, see what is about to expire, and use it before it goes to waste.</p>
+<a class="btn" href="#add">Add a product</a> <button class="btn ghost" id="demo">Load sample data</button>
+</section>
+
+<section id="dashboard">
+<div class="stats">
+<div class="stat"><b id="sTotal">0</b><span>Saved items</span></div>
+<div class="stat ok"><b id="sFresh">0</b><span>Fresh</span></div>
+<div class="stat warn"><b id="sNear">0</b><span>Near expiry</span></div>
+<div class="stat bad"><b id="sExp">0</b><span>Expired</span></div>
+</div>
+<div class="grid">
+<div class="card"><h2>🔔 Reminders</h2><ul class="reminders" id="rem"></ul></div>
+<div class="card"><h2>📋 Use first</h2><ol class="plan" id="plan"></ol><div class="bar" id="bar"></div><small style="color:var(--muted)" id="barTxt"></small></div>
+</div>
+</section>
+
+<section id="add" class="card">
+<h2>➕ Add a food product</h2>
+<form id="f">
+<div class="full"><label for="name">Product name</label><input id="name" required maxlength="40" placeholder="e.g. Milk"></div>
+<div><label for="cat">Category</label><select id="cat"><option>Dairy</option><option>Fruits</option><option>Vegetables</option><option>Bakery</option><option>Meat &amp; Fish</option><option>Packaged</option><option>Beverages</option><option>Other</option></select></div>
+<div><label for="qty">Quantity</label><input id="qty" type="number" min="1" value="1" required></div>
+<div><label for="exp">Expiry date</label><input id="exp" type="date" required></div>
+<div><label for="warn">Remind me (days before)</label><input id="warn" type="number" min="1" max="30" value="3"></div>
+<div class="full"><button class="btn" type="submit">Save product</button></div>
+</form>
+</section>
+
+<section id="inventory" class="card">
+<h2>🗂️ Food inventory</h2>
+<div class="tools"><input id="q" type="search" placeholder="Search products…"><select id="fc"><option value="">All categories</option></select><select id="sort"><option value="exp">Sort: expiry date</option><option value="name">Sort: name</option></select></div>
+<div class="chips" id="chips"></div>
+<div class="items" id="items"></div>
+</section>
+
+<section id="about" class="card">
+<h2>Why FreshTrack?</h2>
+<p style="color:var(--muted);margin-top:0">Most people check labels one by one, jot dates in notebooks or rely on memory, so food gets forgotten and expires unused. FreshTrack replaces that with one organised, automatic view.</p>
+<div class="feat">
+<div><b>📦 Digital inventory</b>Name, category, quantity and expiry date for every product.</div>
+<div><b>🚦 Status indicators</b>Fresh, near-expiry and expired items are colour-coded.</div>
+<div><b>🔔 Timely reminders</b>Dashboard alerts so you use food before it expires.</div>
+<div><b>📊 Summary view</b>Counts and a use-first list to plan meals better.</div>
+</div>
+</section>
+</main>
+
+<footer>Community Project · Department of Computer Science and Engineering<br>Likhitha K · Namitha M · Rathika BN · Ranjita UM</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

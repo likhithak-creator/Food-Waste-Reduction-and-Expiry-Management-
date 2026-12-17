@@ -1,0 +1,49 @@
+var KEY="freshtrack_items",items=[],filter="all";
+var $=function(i){return document.getElementById(i)};
+function load(){try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){items=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function today(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function daysLeft(s){var p=s.split("-");return Math.round((new Date(+p[0],+p[1]-1,+p[2])-today())/864e5)}
+function status(it){var d=daysLeft(it.exp);return d<0?"expired":d<=it.warn?"near":"fresh"}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function label(it){var d=daysLeft(it.exp);if(d<0)return"Expired "+(-d)+" day"+(d==-1?"":"s")+" ago";if(d===0)return"Expires today";if(d===1)return"Expires tomorrow";return d+" days left"}
+function fmt(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}
+function iso(n){var d=today();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+function render(){
+ var c={fresh:0,near:0,expired:0};items.forEach(function(i){c[status(i)]++});
+ $("sTotal").textContent=items.length;$("sFresh").textContent=c.fresh;$("sNear").textContent=c.near;$("sExp").textContent=c.expired;
+ var sorted=items.slice().sort(function(a,b){return a.exp<b.exp?-1:1});
+ var rem="";
+ sorted.filter(function(i){return status(i)!=="fresh"}).forEach(function(i){
+  var s=status(i);rem+='<li class="'+(s==="expired"?"r-bad":"r-warn")+'"><span>'+(s==="expired"?"⛔":"⚠️")+'</span><span><b>'+esc(i.name)+'</b> (×'+i.qty+') – '+label(i)+'</span></li>'});
+ $("rem").innerHTML=rem||'<li class="r-ok"><span>✅</span><span>All good! Nothing is close to expiring.</span></li>';
+ var plan=sorted.filter(function(i){return status(i)!=="expired"}).slice(0,5);
+ $("plan").innerHTML=plan.length?plan.map(function(i){return"<li><b>"+esc(i.name)+"</b> – "+label(i)+"</li>"}).join(""):'<li style="list-style:none;color:var(--muted)">Add products to get a plan.</li>';
+ var t=items.length||1;
+ $("bar").innerHTML='<i style="width:'+c.fresh/t*100+'%;background:var(--ok)"></i><i style="width:'+c.near/t*100+'%;background:var(--warn)"></i><i style="width:'+c.expired/t*100+'%;background:var(--bad)"></i>';
+ $("barTxt").textContent=items.length?Math.round(c.fresh/t*100)+"% of your food is still fresh":"";
+ // chips
+ var defs=[["all","All",items.length],["fresh","Fresh",c.fresh],["near","Near expiry",c.near],["expired","Expired",c.expired]];
+ $("chips").innerHTML=defs.map(function(d){return'<button class="chip'+(filter===d[0]?" on":"")+'" data-f="'+d[0]+'">'+d[1]+" ("+d[2]+")</button>"}).join("");
+ // list
+ var q=$("q").value.trim().toLowerCase(),fc=$("fc").value,sort=$("sort").value;
+ var list=items.filter(function(i){return(filter==="all"||status(i)===filter)&&(!fc||i.cat===fc)&&(!q||i.name.toLowerCase().indexOf(q)>-1)});
+ list.sort(function(a,b){return sort==="name"?a.name.localeCompare(b.name):(a.exp<b.exp?-1:1)});
+ $("items").innerHTML=list.length?list.map(function(i){var s=status(i);
+  return'<div class="item '+s+'"><h3>'+esc(i.name)+'</h3><div class="meta">'+esc(i.cat)+' · Qty '+i.qty+' · '+fmt(i.exp)+'</div><span class="badge">'+label(i)+'</span><div class="acts"><button data-used="'+i.id+'">✔ Mark used</button><button data-del="'+i.id+'">🗑 Remove</button></div></div>'}).join(""):'<div class="empty" style="grid-column:1/-1">No products to show.</div>';
+}
+function cats(){var s=$("fc"),cur=s.value;[].slice.call($("cat").options).forEach(function(o){s.add(new Option(o.text,o.value))});s.value=cur}
+
+$("f").addEventListener("submit",function(e){e.preventDefault();
+ items.push({id:Date.now()+Math.random().toString(36).slice(2,6),name:$("name").value.trim(),cat:$("cat").value,qty:+$("qty").value||1,exp:$("exp").value,warn:+$("warn").value||3});
+ save();this.reset();$("qty").value=1;$("warn").value=3;render();document.getElementById("inventory").scrollIntoView()});
+document.addEventListener("click",function(e){var t=e.target;
+ if(t.dataset.f){filter=t.dataset.f;render()}
+ var id=t.dataset.used||t.dataset.del;if(id){items=items.filter(function(i){return i.id!==id});save();render()}});
+["q","fc","sort"].forEach(function(i){$(i).addEventListener("input",render)});
+$("demo").addEventListener("click",function(){
+ var s=[["Milk","Dairy",2,1],["Spinach","Vegetables",1,2],["Bread","Bakery",1,-1],["Yogurt","Dairy",4,5],["Apples","Fruits",6,9],["Chicken","Meat & Fish",1,0],["Rice","Packaged",1,200],["Orange juice","Beverages",2,-3]];
+ s.forEach(function(x,k){items.push({id:"d"+Date.now()+k,name:x[0],cat:x[1],qty:x[2],exp:iso(x[3]),warn:3})});save();render()});
+
+$("exp").min="";cats();load();render();
